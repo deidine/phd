@@ -4,6 +4,7 @@
 **Journal:** Journal of Edge Computing (JEC), ISSN 2837-181X
 **Publisher:** Academy of Cognitive and Natural Sciences (ACNS), Ukraine
 **Site:** https://acnsci.org/journal/index.php/jec
+**DOAJ listing (legitimacy check, fees, policies):** https://doaj.org/toc/2837-181X
 **Indexing:** Scopus (since May 2025), DOAJ, DBLP, Crossref, Google Scholar
 **Fees:** None — diamond open access, no APC, no submission fee
 **Expected time to first decision:** ~10 weeks average (submission to publication)
@@ -62,9 +63,19 @@ python3 render_pdf.py paper_draft_anonymized.md submission_jec/paper_anonymized.
 - Any status updates come by email; can also check by logging into the dashboard at the login URL above.
 - **Before this goes further:** the paper currently has MKE (Kubernetes MTD testbed) and SAAD (CIC-IDS2017 evaluation) marked as "not yet executed" — if reviewers ask for those results, that's when the real experiments (see main repo's README / results folder) need to actually happen, not be talked around again.
 
+## Where to find free (no-APC) journals next time
+
+**DOAJ (Directory of Open Access Journals)** — https://doaj.org is the main place:
+
+1. Go to https://doaj.org/search/journals
+2. Filter by subject/keyword (e.g. "cloud computing", "cybersecurity", "distributed systems")
+3. Use the **"Has no article processing charge (APC)"** filter — narrows to genuinely free journals only
+4. On each candidate's listing page, check: no fees, real publisher, peer review type, and any indexing claim (Scopus/Web of Science)
+5. Cross-check the indexing claim by searching `"<journal name>" Scopus indexed`, since DOAJ doesn't always reflect current Scopus status
+
 ## Reusable pattern for next time (different journal, same drill)
 
-1. Pick journal → check: real publisher, indexing (Scopus/DOAJ/etc.), fee structure, scope fit.
+1. Pick journal (via DOAJ, above) → check: real publisher, indexing (Scopus/DOAJ/etc.), fee structure, scope fit.
 2. Prepare: anonymized PDF (strip author block, verify via text search *and* PDF metadata) + zipped source, matching whatever file types that journal's OJS asks for.
 3. Trim abstract/title to whatever limits that journal states (varies by journal — check their "Submissions" page first).
 4. Register → Make a New Submission → Details → Upload Files → Contributors → (any extra steps the journal adds) → Review → fix any blockers (ORCID is common) → Submit.
