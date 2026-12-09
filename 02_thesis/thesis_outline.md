@@ -89,7 +89,7 @@ verification for authorization security.
 - 6.1 Summary of Contributions
 - 6.2 Answer to Research Questions
 - 6.3 Broader Implications
-- **Status:** OUTLINE ONLY | Target: Month 18
+- **Status:** DRAFT ✓ (answers RQ3 with evidence; states plainly that RQ1/RQ2 and the combined hypothesis remain untested pending Chapter 4 §4.3/§4.4) | File: `chapter6_conclusion.md`
 
 ---
 
@@ -102,8 +102,8 @@ verification for authorization security.
 | Chapter 3 | 7,000 | 5,800 |
 | Chapter 4 | 8,000 | 3,400 (draft complete; MKE/SAAD sections are methodology-only pending real evaluation runs) |
 | Chapter 5 | 4,000 | 1,700 (draft complete) |
-| Chapter 6 | 2,000 | 500 (outline) |
-| **Total** | **35,000** | **23,100** |
+| Chapter 6 | 2,000 | 1,000 (draft complete) |
+| **Total** | **35,000** | **23,600** |
 
 ---
 
