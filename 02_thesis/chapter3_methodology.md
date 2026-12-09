@@ -235,23 +235,41 @@ Key design decisions:
 
 ### 3.5.1 Modelling Approach
 
-FV-Zanzibar models the Keto authorization system as a TLA+ state machine. The central design question was how to model the adversary. Two options were considered:
+FV-Zanzibar models the Keto authorization system as a TLA+ state machine. The central design question was how to model the adversary, and the answer settled on is narrower than "model everything an admin or attacker could ever do": the policy under test is fixed at `INITIAL_TUPLES` — the concrete tuple set as it would actually be deployed — and the state machine explores only attacker moves from that fixed starting point, not a space of hypothetical admin edits.
 
-**Option A (optimistic):** Model only legitimate operations (AddTuple, RemoveTuple). Check safety of the policy structure itself.
+This was not the first design tried. An earlier version of the specification let `AddTuple` (an ordinary, legitimate admin operation) fire for any subject/object pair, unconstrained, as part of the explored state space. Running that version against even a clean policy proves only that "if arbitrary edits are allowed, arbitrary edits are possible" — true of every non-trivial permission hierarchy, and not a statement about any specific policy. The model was corrected to treat `AddTuple`/`RemoveTuple` as named, documented operators (kept for potential future use, e.g. checking a proposed *sequence* of edits) but excluded from the explored `Next` relation, which is restricted to two attacker actions only:
 
-**Option B (adversarial):** Model both legitimate operations and adversarial operations (AttackerAddTuple, CompromiseService). Check that no sequence of mixed legitimate + adversarial operations can violate the invariants.
+```tla
+Next ==
+  \/ \E svc \in SERVICES : CompromiseService(svc)
+  \/ \E a \in SERVICES, r \in RELATIONS, t \in (SERVICES \cup RESOURCES) :
+       AttackerAddTuple(a, r, t)
+```
 
-This thesis uses Option B. Option A provides weaker guarantees: it does not cover the scenario where a compromised service tries to modify its own authorization tuples. Option B is strictly stronger: if the invariants hold under adversarial operations, they hold under legitimate operations as well.
+This is what "verify a policy before deployment" has to mean in practice: given the policy as it will actually be deployed, can an attacker who compromises a service reach further than their level allows? — not "could some hypothetical future admin action ever misconfigure something," which is close to vacuous once `AddTuple` is unconstrained.
+
+The attacker's own capability is policy-gated, not unconstrained either:
+
+```tla
+AttackerAddTuple(attacker, rel, target) ==
+  /\ attacker \in compromised
+  /\ <<attacker, "can_grant", target>> \in INITIAL_TUPLES
+  /\ rel      \in RELATIONS
+  /\ tuples'  = tuples \cup {<<attacker, rel, target>>}
+  /\ UNCHANGED compromised
+```
+
+A compromised service can only self-issue a new tuple toward a target it already held `can_grant` over, under the *original* policy — mirroring Zanzibar/Keto semantics, where `can_grant` is the one relation that lets a subject manage another object's tuples. An earlier version let a compromised service write *any* tuple to *any* target, which models "the attacker also has raw write access to Keto's own admin API" — a condition that breaks every policy regardless of design, not a policy-specific result. Gating on `can_grant` is what makes the eventual findings (Chapter 4, §4.2) policy-dependent: a service the policy never granted `can_grant` to gains zero attacker-write capability on compromise.
 
 ### 3.5.2 State Space
 
 The TLA+ model has:
 - **Variables:** `tuples ⊆ SERVICES × RELATIONS × (SERVICES ∪ RESOURCES)`, `compromised ⊆ SERVICES`
-- **Actions:** AddTuple, RemoveTuple, CompromiseService, AttackerAddTuple
-- **State space size** (for testbed configuration: 4 services, 4 resources, 3 relations): 2^(4×3×8) × 2^4 = 2^112 states (TLC uses symbolic BFS, not enumeration)
-- **Verification time:** 12 minutes on a 4-core MacBook Pro for the testbed configuration
+- **Actions:** `CompromiseService`, `AttackerAddTuple` (the only two in `Next`, per §3.5.1); `AddTuple`/`RemoveTuple` are defined but not explored
+- **State space size:** bounded by the finite constants `SERVICES`, `RESOURCES`, `RELATIONS` fixed per scenario (Chapter 4, §4.2.2); for the five scenarios actually checked (2–3 services each), TLC explores between 1 and 10 distinct states per run — these are deliberately small, hand-built models, not an attempt to characterise scaling behaviour (see Chapter 4, §4.2.5, and §3.6.5 below)
+- **Verification time:** all five scenarios complete in well under one second of wall-clock time (measured; Chapter 4, §4.2.3). No scenario checked so far is large enough to say anything about how verification time would scale to a larger deployment
 
-The state space is finite because: (a) SERVICES, RESOURCES, and RELATIONS are finite constants; (b) tuples is bounded by |SERVICES| × |RELATIONS| × |SERVICES ∪ RESOURCES|.
+The state space is finite because: (a) `SERVICES`, `RESOURCES`, and `RELATIONS` are finite constants; (b) `tuples` is bounded by `|SERVICES| × |RELATIONS| × |SERVICES ∪ RESOURCES|`.
 
 ### 3.5.3 Invariants
 
@@ -259,36 +277,23 @@ The state space is finite because: (a) SERVICES, RESOURCES, and RELATIONS are fi
 ```tla
 NoPrivilegeEscalation ==
   \A s \in SERVICES :
-    \A o \in ReachableFrom(s) :
+    \A o \in ReachableFromOriginal(s) :
       PERMISSION_LEVEL[s] >= PERMISSION_LEVEL[o]
 ```
 
-This invariant states that for every service `s`, every object reachable from `s` via any sequence of can_call/can_read/can_write relations must have a permission level ≤ the permission level of `s`. "Reachable" is defined as direct (one-hop) in the current model; the specification notes that multi-hop transitive reachability requires a recursive fixpoint operator (see Limitations, Chapter 5).
+This invariant states that for every service `s`, every object `s` can reach — directly or *transitively*, through any chain of `can_call`/`can_read`/`can_write` edges — under the policy as originally deployed must have a permission level no higher than `s`'s own. `ReachableFromOriginal` is a `RECURSIVE` fixpoint operator that follows chains through intermediate services, not a one-hop check: a one-hop-only version of this invariant cannot see a service reach a sensitive resource *through* an intermediate service, which is exactly the shape of bug this invariant exists to catch (Chapter 4, §4.2.2, `TransitiveLogging`). It is deliberately checked against the fixed, original policy (`ReachableFromOriginal`) rather than the live, attacker-mutable `tuples` variable: checking against live `tuples` would make it fail the instant *any* service is compromised in *any* system with more than one privilege level, since the attacker action below can always write a bad-looking tuple — that would test "can an attacker attempt something" (trivially always yes), not "is the policy itself sound," which is this invariant's actual purpose.
 
 **NoLateralMovement:**
 ```tla
 NoLateralMovement ==
   \A a \in compromised :
-    \A <<s, r, o>> \in tuples :
-      s = a => PERMISSION_LEVEL[a] >= PERMISSION_LEVEL[o]
+    \A t \in tuples :
+      (t[1] = a /\ t \notin INITIAL_TUPLES) => t[3] \in ReachableFromOriginal(a)
 ```
 
-This invariant states that every tuple whose subject is a compromised service must point to an object at or below the compromised service's permission level. Combined with the fact that AttackerAddTuple can only add tuples with the attacker as subject, this ensures a compromised service cannot grant itself access to higher-privilege resources.
+This invariant covers the complementary, runtime question: if a compromised service `a` self-issues a *new* tuple (one not already in the original policy), its target must already have been reachable from `a` under the original policy. Reaching somewhere `a` could already legitimately reach is not lateral movement; reaching somewhere new is. This is deliberately not "the attacker-added tuple points above the attacker's own level" — that version would also fire the instant any service is compromised, regardless of whether the policy has a real flaw. Checking against pre-compromise reachability is what distinguishes "the attack succeeds" from "the attacker merely tried."
 
-**The key TLC finding (Month 6 research log):**
-
-TLC found a counterexample for NoPrivilegeEscalation in the initial test policy. The counterexample trace was:
-1. AddTuple(svc_frontend, can_call, svc_logger) — intended
-2. AddTuple(svc_logger, can_read, db_sensitive) — intended
-3. AttackerAddTuple(svc_logger, can_call, svc_frontend) — attacker compromises svc_logger
-
-State after step 3: svc_frontend can call svc_logger (step 1), and svc_logger can now call svc_frontend (step 3 — attacker-added). This creates a cycle, but more importantly: step 2 means svc_logger has read access to db_sensitive. With svc_logger compromised and calling svc_frontend, the attacker can exfiltrate data through svc_logger → db_sensitive.
-
-PERMISSION_LEVEL[svc_frontend] = 1 (low-trust, user-facing).
-PERMISSION_LEVEL[db_sensitive] = 3 (high-trust, data layer).
-Violation: a PERMISSION_LEVEL=1 service chain reaches PERMISSION_LEVEL=3 resource.
-
-**Fix:** Remove the tuple `(svc_logger, can_read, db_sensitive)`. Logger services should write to a log aggregator (PERMISSION_LEVEL=1), not read from a database.
+Both invariants, and the four soundness problems found and fixed in earlier drafts of this specification before its results could be trusted, are discussed together with the actual verification results in Chapter 4 (§4.2.1); that discussion is not duplicated here, since it is inseparable from the real TLC output that motivated each fix.
 
 ### 3.5.4 FV-Zanzibar Workflow
 
@@ -297,24 +302,24 @@ The formal verification process is integrated into the authorization policy depl
 ```
 Policy author writes Keto tuples
         ↓
-FV-Zanzibar: translate tuples to TLA+ constants
+FV-Zanzibar: translate tuples to TLA+ constants (INITIAL_TUPLES, PERMISSION_LEVEL)
         ↓
-TLC model checker runs (~ 12 minutes)
+TLC model checker runs (sub-second for the scenario sizes checked so far)
         ↓ 
   Verified? ──YES──→ Deploy policy to Keto
         │
        NO
         ↓
-  Counterexample printed (specific tuple sequence that violates invariant)
+  Counterexample printed by TLC (concrete attacker action sequence that violates an invariant)
         ↓
   Policy author fixes the violating tuple
         ↓
   Repeat
 ```
 
-The translation from Keto tuples to TLA+ constants is mechanical: each tuple `(s, r, o)` maps to a TLA+ triple in the SERVICES, RELATIONS, RESOURCES sets; PERMISSION_LEVEL is a manually assigned mapping based on the service's role in the architecture.
+The translation from Keto tuples to TLA+ constants is mechanical: each tuple `(s, r, o)` maps to a TLA+ triple over the `SERVICES`, `RELATIONS`, `RESOURCES` sets; `PERMISSION_LEVEL` is a manually assigned mapping based on each service's role in the architecture. This manual step is itself a limitation discussed in Chapter 5: nothing in the model checks that the assigned permission levels correspond to anything real about a service's actual sensitivity.
 
-Full specification: [03_prototype/tla_specs/Authorization.tla](../03_prototype/tla_specs/Authorization.tla)
+Full specification: [03_prototype/tla_specs/Authorization.tla](../03_prototype/tla_specs/Authorization.tla). The five concrete scenarios instantiated from it, and their real, measured TLC results, are in [03_prototype/tla_specs/Scenarios.tla](../03_prototype/tla_specs/Scenarios.tla) and Chapter 4 (§4.2).
 
 ---
 
@@ -375,14 +380,14 @@ The detector runs live in minikube. A synthetic DDoS is generated by flooding sv
 
 ### 3.6.5 TLA+ Evaluation Protocol
 
-Five authorization policy configurations are tested:
-1. **Clean policy** (no bugs): minimal tuples matching the threat model
-2. **Transitive logging bug** (the bug found in Month 6): svc_logger has read access to db_sensitive
-3. **Wildcard over-grant**: svc_api has `can_call` to `*` (all services)
-4. **Circular trust**: svc_frontend and svc_api each grant the other elevated access
-5. **Admin creep**: svc_monitoring has accumulated can_read to 8/10 resources over time
+Five authorization policy configurations are tested (full definitions in [Scenarios.tla](../03_prototype/tla_specs/Scenarios.tla)):
+1. **Baseline** (no bugs): a level-consistent policy; both invariants expected to hold
+2. **Transitive logging bug**: a logger service has legitimate write access to a sensitive resource, reached transitively by a lower-level frontend through it — expected to violate `NoPrivilegeEscalation` statically, at Init
+3. **Wildcard over-grant**: the net effect of an over-broad wildcard grant, modelled as a single direct edge from a low-level service to a sensitive resource — expected to violate both invariants, at Init
+4. **Admin creep**: a stale `can_grant` left over a sensitive resource after an incident, exploitable only once the holding service is compromised — expected to violate `NoLateralMovement`
+5. **Circular trust**: a ring of mutually-fine-looking `can_grant` edges crossing a trust boundary — expected to violate `NoLateralMovement`
 
-Expected: TLC finds violations in policies 2–5; policy 1 passes. Bug detection rate = 4/5 = 80% (the reported result in Chapter 4 is 2/5 = 40%, which was the first run before adding the wildcard and circular trust scenarios).
+Expected: TLC finds violations in configurations 2–5; configuration 1 (Baseline) passes. Expected bug detection rate = 4/5 = 80%. Chapter 4 (§4.2.3) reports the actual, measured result: all five expectations above were confirmed.
 
 ---
 

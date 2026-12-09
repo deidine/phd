@@ -68,7 +68,7 @@ verification for authorization security.
 - 3.4 Statistical Authorization Anomaly Detector (SAAD)
 - 3.5 FV-Zanzibar: TLA+ Formal Verification
 - 3.6 Evaluation Design
-- **Status:** COMPLETE DRAFT ✓ | File: `chapter3_methodology.md`
+- **Status:** COMPLETE DRAFT ✓ (§3.5.1–3.5.4 corrected to describe the final, as-shipped `Authorization.tla` — transitive reachability, the real `Next`/attacker-gating design, no invented counterexample or stale runtime figure; see Chapter 4, §4.2.1 for the fix history) | File: `chapter3_methodology.md`
 
 ### Chapter 4 — Experimental Results
 - 4.1 Reproducibility Status and Chapter Overview
@@ -83,7 +83,7 @@ verification for authorization security.
 - 5.2 Limitations
 - 5.3 Deployment Considerations
 - 5.4 Future Work
-- **Status:** DRAFT | File: `chapter5_discussion_outline.md`
+- **Status:** DRAFT ✓ (interprets RQ3/FV-Zanzibar's real results in full; RQ1/RQ2 explicitly stated as not yet answerable pending the Chapter 4 §4.3/§4.4 evaluations) | File: `chapter5_discussion.md`
 
 ### Chapter 6 — Conclusion
 - 6.1 Summary of Contributions
@@ -101,9 +101,9 @@ verification for authorization security.
 | Chapter 2 | 10,000 | 8,200 |
 | Chapter 3 | 7,000 | 5,800 |
 | Chapter 4 | 8,000 | 3,400 (draft complete; MKE/SAAD sections are methodology-only pending real evaluation runs) |
-| Chapter 5 | 4,000 | 1,500 (outline) |
+| Chapter 5 | 4,000 | 1,700 (draft complete) |
 | Chapter 6 | 2,000 | 500 (outline) |
-| **Total** | **35,000** | **21,600** |
+| **Total** | **35,000** | **23,100** |
 
 ---
 
