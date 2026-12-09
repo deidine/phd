@@ -117,8 +117,10 @@
 > Read Chapters 1–3 this week. TLA+ is your tool — you must learn it.
 
 **Paper 14 — Formal methods survey for security**
-> Ryan, M. D., et al. (2023). A Survey of Practical Formal Methods for Security.
-> *Formal Aspects of Computing* (ACM).
+> Kulik, T., et al. (2022). A Survey of Practical Formal Methods for Security.
+> *Formal Aspects of Computing* (ACM). [Corrected from an earlier, wrong
+> attribution to "Ryan, M.D. et al. (2023)" — see
+> `01_paper_summaries/P15_Kulik_FormalMethods_Security.md`.]
 > 🔗 https://dl.acm.org/doi/full/10.1145/3522582
 > Maps all formal verification tools for security. TLA+ vs. ProVerif vs. others.
 > After reading: you know why TLA+ is the right choice for your work.
@@ -232,7 +234,7 @@
      Papers: Sengupta, Jajodia, MTD CBITS, MDPI 2024, ADA 2025
 
 2.4  Formal Verification of Distributed Systems (6 pages)
-     Papers: Lamport TLA+, Ryan survey, ProVerif, AWS/Newcombe
+     Papers: Lamport TLA+, Kulik et al. survey, ProVerif, AWS/Newcombe
 
 2.5  Statistical Anomaly Detection (4 pages)
      Papers: Chandola, Blazek (CUSUM), Nychis (entropy)

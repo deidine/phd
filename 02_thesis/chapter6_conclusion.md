@@ -90,10 +90,10 @@ than an unconstrained edit space; gating the attacker's write capability on
 an actual `can_grant` relation; making reachability transitive) were each
 found only by actually running the model against real input and getting a
 result that, on inspection, proved something vacuous rather than something
-useful (Chapter 4, §4.2.1). Ryan et al. (2023) identify the absence of
-published TLA+ work on authorization policy correctness as a gap; this
-thesis's experience suggests one reason that gap persists is not that the
-tooling is unsuited to the problem, but that building a model whose
+useful (Chapter 4, §4.2.1). This thesis's own literature review (Chapter 2,
+§2.7, Gap 3) found no published TLA+ work on authorization policy
+correctness; this thesis's experience suggests one reason that gap persists
+is not that the tooling is unsuited to the problem, but that building a model whose
 invariants check something real — rather than something trivially true or
 trivially false — takes more than one pass, and that process is rarely
 visible in a paper's final, cleaned-up specification. The decision to
@@ -120,4 +120,4 @@ rests on.
 
 ## References (Chapter 6)
 
-- Ryan, M.D. et al. (2023). A survey of practical formal methods for security. *Formal Aspects of Computing.* DOI: https://doi.org/10.1145/3522582
+- Kulik, T., Dongol, B., Larsen, P.G., Macedo, H.D., Schneider, S., Tran-Jørgensen, P.W.V., & Woodcock, J. (2022). A survey of practical formal methods for security. *Formal Aspects of Computing*, 34(1), Article 5. DOI: https://doi.org/10.1145/3522582

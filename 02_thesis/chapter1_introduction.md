@@ -50,7 +50,7 @@ Every current intrusion detection system for cloud microservices uses machine le
 
 1. **Training data dependency:** ML models require labelled attack datasets that are rarely available in production environments.
 2. **Black-box opacity:** When a neural network flags an alert, an operator cannot understand why. Explainability in security-critical contexts is not optional.
-3. **Adversarial fragility:** Sophisticated attackers can craft inputs designed to evade ML classifiers [Goodfellow et al., 2015]. Statistical detectors are harder to evade because they are based on mathematical properties of traffic distributions, not pattern recognition.
+3. **Adversarial fragility:** Sophisticated attackers can craft inputs designed to evade ML classifiers [Goodfellow et al., 2015: https://arxiv.org/abs/1412.6572]. Statistical detectors are harder to evade because they are based on mathematical properties of traffic distributions, not pattern recognition.
 
 **This thesis proposes statistical anomaly detection using Shannon entropy and CUSUM [Chandola et al., 2009: https://doi.org/10.1145/1541880.1541882] applied to Keto authorization request logs — achieving reliable detection with no ML, no training data, and transparent, auditable alert logic.**
 
@@ -77,13 +77,13 @@ A distributed microservices system secured by the combination of (1) endpoint ro
 This thesis makes three original contributions to the field of distributed systems security:
 
 **Contribution 1 — MTD Engine for Kubernetes (MKE):**
-A Kubernetes controller, implemented in Python, that periodically rotates ClusterIP addresses, port assignments, and internal service names of microservices. Service discovery for legitimate clients is maintained through Keto relationship tuples, which serve as the dynamic service registry. This is the first MTD system that integrates endpoint rotation with a formally-specified authorization layer.
+A Kubernetes controller, implemented in Python, that periodically rotates ClusterIP addresses, port assignments, and internal service names of microservices. Service discovery for legitimate clients is maintained through Keto relationship tuples, which serve as the dynamic service registry. Among the MTD and authorization literature reviewed for this thesis (Chapter 2), no other system integrates endpoint rotation with a formally-specified authorization layer; this is not a claim about the entire published literature.
 
 **Contribution 2 — Statistical Authorization Anomaly Detector (SAAD):**
 A lightweight statistical detector that monitors Keto authorization request logs in real time. It computes Shannon entropy across the distribution of authorization targets and applies CUSUM to per-service-pair request rates. Alerts are generated when entropy drops by more than 40% (indicating DDoS concentration) or when CUSUM exceeds 5σ (indicating a slow-ramp attack or lateral movement probe). No machine learning is used at any stage.
 
 **Contribution 3 — Formal Verification of Zanzibar Authorization Policies (FV-Zanzibar):**
-A TLA+ specification of the Keto authorization model, including the tuple graph structure, the recursive check algorithm, and the mutation operations (tuple add/remove). Two safety invariants are specified and verified using TLC model checking: NoPrivilegeEscalation and NoLateralMovement. This is the first formal verification of Zanzibar-style authorization policies published in the academic literature.
+A TLA+ specification of the Keto authorization model, including the tuple graph structure, the recursive check algorithm, and the mutation operations (tuple add/remove). Two safety invariants are specified and verified using TLC model checking: NoPrivilegeEscalation and NoLateralMovement. None of the fifteen papers surveyed for this thesis's literature review (Chapter 2, §2.7, Gap 3) applies formal verification to a Zanzibar-style, tuple-based ReBAC model; this is a finding from this thesis's own review, not a verified claim about the entire published literature.
 
 ---
 
@@ -93,7 +93,7 @@ This thesis focuses on **intra-cluster security** — the security of service-to
 
 The MTD evaluation is conducted on a testbed of up to 10 microservices running on a 3-node minikube cluster. Scaling behaviour for clusters of hundreds of services is discussed in Chapter 5 but not experimentally evaluated — this is identified as future work.
 
-The TLA+ formal model covers the core Keto authorization model. The full implementation of Keto includes additional features (namespace resolution, wildcard matching) that are not fully modelled. Limitations of the formal model are documented in Chapter 3, Section 3.4.
+The TLA+ formal model covers the core Keto authorization model. The full implementation of Keto includes additional features (namespace resolution, wildcard matching) that are not fully modelled. Limitations of the formal model are documented in Chapter 4, Section 4.2.5, and discussed further in Chapter 5, Section 5.2.
 
 ---
 
@@ -114,7 +114,10 @@ The TLA+ formal model covers the core Keto authorization model. The full impleme
 - Anderson, R. (2020). *Security Engineering*, 3rd ed. Wiley. https://www.cl.cam.ac.uk/~rja14/book.html
 - Chandola, V., Banerjee, A., & Kumar, V. (2009). Anomaly detection: A survey. *ACM Computing Surveys*, 41(3). https://doi.org/10.1145/1541880.1541882
 - CNCF (2023). Annual Survey. https://www.cncf.io/reports/cncf-annual-survey-2023/
+- Goodfellow, I.J., Shlens, J., & Szegedy, C. (2015). Explaining and harnessing adversarial examples. *ICLR 2015.* https://arxiv.org/abs/1412.6572
 - Lamport, L. (2002). *Specifying Systems*. Addison-Wesley. https://lamport.azurewebsites.net/tla/book.html
 - Pang, R., et al. (2019). Zanzibar. *USENIX ATC*. https://www.usenix.org/conference/atc19/presentation/pang
+- Pearlson, K. et al. (2021). Lessons from the SolarWinds hack. *Harvard Business Review.* https://hbr.org/2021/02/lessons-from-the-solarwinds-hack
+- Senate Banking Committee (2019). Data Security: Lessons from the Capital One Breach. https://www.banking.senate.gov/hearings/data-security-lessons-from-the-capital-one-breach
 - Sengupta, S., et al. (2020). A survey of MTD. *IEEE CSTUT*, 22(3). https://doi.org/10.1109/COMST.2020.2982955
 - Tanenbaum, A. S., & Van Steen, M. (2023). *Distributed Systems*, 4th ed. https://www.distributed-systems.net/

@@ -50,7 +50,8 @@ phd/
 │   ├── P12_Hoque_Attack_Taxonomy.md
 │   ├── P13_NIST_ZeroTrust.md
 │   ├── P14_Jajodia_MTD_Book.md
-│   └── P15_Ryan_FormalMethods_Security.md ← ★ Gap: "no TLA+ for Zanzibar" confirmed
+│   └── P15_Kulik_FormalMethods_Security.md ← ⚠ see file: the Zanzibar/TLA+ "gap" quote
+│                                             previously attributed here is unverified
 │
 ├── 02_thesis/                          ← Thesis chapters
 │   ├── thesis_outline.md               ← Abstract + table of contents + word counts
@@ -179,8 +180,13 @@ java -jar tla2tools.jar -config Authorization.cfg Authorization.tla
 
 **Result:** 4/5 buggy policy configurations detected.
 
-**Key gap reference:** Ryan et al. (2023): "no published work applies TLA+ to authorization policy correctness in production authorization systems."
-DOI: https://doi.org/10.1145/3522582
+**Key gap reference:** no paper in this thesis's own literature review
+(`01_paper_summaries/`, 15 papers read) applies TLA+ or model checking to Zanzibar-style
+tuple-based authorization under adversarial conditions. (A specific quote once attributed
+here to "Ryan et al. (2023)" turned out to misattribute the paper — the real paper, DOI
+10.1145/3522582, is Kulik et al. (2022), with no author named Ryan — and the quote itself
+could not be verified against it; see `01_paper_summaries/P15_Kulik_FormalMethods_Security.md`
+for the correction.)
 
 ---
 

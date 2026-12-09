@@ -20,12 +20,12 @@
 | P07 | Chandola et al. — Anomaly Detection Survey (ACM) | 2009 | Statistical | ✓ |
 | P08 | Blazek et al. — CUSUM for DoS (IEEE) | 2001 | Statistical | ✓ |
 | P09 | Nychis et al. — Entropy-based Detection (IMC) | 2008 | Statistical | ✓ |
-| P10 | MTD for Microservices DDoS (MDPI) | 2024 | MTD | ✓ |
+| P10 | Zhou, Cheng & Du — Adaptive MTD for Microservices DDoS (Future Internet) | 2025 | MTD | ✓ |
 | P11 | Tanenbaum & Van Steen — Distributed Systems Ch.1-5 | 2023 | Foundation | ✓ |
 | P12 | Hoque et al. — Network Attack Taxonomy | 2017 | Attacks | ✓ |
 | P13 | NIST SP 800-207 — Zero Trust Architecture | 2020 | Architecture | ✓ |
 | P14 | Jajodia et al. — Moving Target Defense (Springer) | 2011 | MTD | ✓ |
-| P15 | Ryan et al. — Formal Methods for Security (ACM) | 2023 | Formal Methods | ✓ |
+| P15 | Kulik et al. — Formal Methods for Security (Formal Aspects of Computing) | 2022 | Formal Methods | ⚠ unverified (see P15 file) |
 
 ---
 
@@ -42,12 +42,12 @@
 ### Moving Target Defense
 - P14 Jajodia et al. (2011)
 - P04 Sengupta et al. (2020)
-- P10 MTD Microservices (2024)
+- P10 Zhou, Cheng & Du / MTD Microservices (2025)
 
 ### Formal Verification
 - P05 Lamport TLA+ (2002)
 - P03 Newcombe AWS (2015)
-- P15 Ryan Formal Methods (2023)
+- P15 Kulik et al. Formal Methods (2022) — ⚠ Zanzibar/ReBAC content unverified
 
 ### Statistical Anomaly Detection
 - P07 Chandola et al. (2009)

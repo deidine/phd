@@ -51,7 +51,7 @@ Google Zanzibar [3] handles over 10 trillion authorization tuples globally. Ory 
 
 ### 2.3 Formal Verification of Authorization
 
-Ryan et al. [8] survey formal methods in security. They identify graph-based authorization systems as a gap: "no published work applies TLA+ to the verification of authorization policy correctness in production authorization systems" [8, §5.3]. Existing tools (Margrave [9], Alloy [10]) target static or bounded models and do not model adversarial tuple operations.
+Kulik et al. [8] survey tool-supported formal methods for security. In the literature reviewed for this work, no prior paper applies TLA+ or model checking to the verification of Zanzibar-style, tuple-based authorization policy correctness under adversarial conditions. Existing tools (Margrave [9], Alloy [10]) target static or bounded models and do not model adversarial tuple operations.
 
 ### 2.4 Statistical Anomaly Detection
 
@@ -258,7 +258,7 @@ We present a three-layer security framework for distributed microservices, built
 
 [7] Zhou, Y., Cheng, G. & Du, K. (2025). Enhancing microservice security through adaptive moving target defense policies to mitigate DDoS attacks in cloud-native environments. *Future Internet* 17(12):580. DOI: https://doi.org/10.3390/fi17120580
 
-[8] Ryan, M.D. et al. (2023). A survey of practical formal methods for security. *Formal Aspects of Computing.* DOI: https://doi.org/10.1145/3522582
+[8] Kulik, T., Dongol, B., Larsen, P.G., Macedo, H.D., Schneider, S., Tran-Jørgensen, P.W.V. & Woodcock, J. (2022). A survey of practical formal methods for security. *Formal Aspects of Computing, 34*(1), Article 5. DOI: https://doi.org/10.1145/3522582
 
 [9] Fisler, K. et al. (2005). Verification and change-impact analysis of access-control policies. *ICSE.* DOI: https://doi.org/10.1145/1062455.1062502
 

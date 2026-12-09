@@ -33,9 +33,10 @@ model itself (Chapter 4, §4.2.1) — the verifier needed verifying before its
 output could be trusted. That a careful author, applying the recommended
 tool (Newcombe et al., 2015), still produced a specification that initially
 proved a tautology rather than checked a policy is itself evidence for this
-thesis's broader claim in Chapter 2 (the gap Ryan et al., 2023 identify):
-formal verification of authorization policies is not yet routine enough that
-getting the model right on the first attempt should be expected.
+thesis's own finding in Chapter 2 (§2.7, Gap 3 — not a claim made by any
+surveyed author): formal verification of authorization policies is not yet
+routine enough that getting the model right on the first attempt should be
+expected.
 
 **RQ1 (MKE) and RQ2 (SAAD) are not yet answered.** No live-testbed or
 CIC-IDS2017 evaluation has been executed for either (Chapter 4, §4.3–§4.4).

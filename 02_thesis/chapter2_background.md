@@ -19,7 +19,7 @@ The CAP theorem (Brewer, 2000; formalized by Gilbert & Lynch, 2002) establishes 
 
 ### 2.1.2 The Microservices Architectural Pattern
 
-Modern cloud applications have largely abandoned monolithic architectures in favour of microservices — small, independently deployable services, each responsible for one business capability, communicating over a network (Newman, 2021). The Netflix Engineering blog documented in 2015 that Netflix had decomposed a monolithic DVD-rental application into over 500 individual microservices by that point, each independently scalable.
+Modern cloud applications have largely abandoned monolithic architectures in favour of microservices — small, independently deployable services, each responsible for one business capability, communicating over a network (Newman, 2021). Netflix is a commonly cited example of this shift: secondary sources report Netflix decomposing its original monolithic DVD-rental application into several hundred independently deployable services over the following years, though a single primary source with an exact count and date could not be confirmed for this thesis, and the figure should be read as illustrative rather than precise.
 
 The microservices pattern offers significant operational advantages: services can be deployed, scaled, and updated independently. A failure in one service does not bring down the entire system. Different services can be written in different programming languages. Development teams can own individual services end-to-end.
 
@@ -112,11 +112,11 @@ The audit log is the foundation for Contribution 2 (SAAD) — the statistical de
 
 ### 2.3.1 Foundational Concepts
 
-Moving Target Defense (MTD) was formally introduced as a research programme by DARPA's Cyber Analytic Framework in 2009 and given its definitive theoretical treatment in the book edited by Jajodia et al. (2011; DOI: https://doi.org/10.1007/978-1-4614-0977-9). The core intuition is to create asymmetric uncertainty for attackers while maintaining functionality for legitimate users.
+Moving Target Defense (MTD) was identified as a research theme at NITRD's National Cyber Leap Year Summit (Arlington, VA, August 2009), one of several "game-changing" directions proposed there, and given its definitive theoretical treatment in the book edited by Jajodia et al. (2011; DOI: https://doi.org/10.1007/978-1-4614-0977-9). The core intuition is to create asymmetric uncertainty for attackers while maintaining functionality for legitimate users.
 
 Traditional system security assumes fixed configurations: services run on fixed ports, IP addresses are static, software versions are pinned. This static posture benefits the attacker: reconnaissance performed once remains valid indefinitely. MTD challenges this assumption by making the attack surface dynamic. An attacker who maps the network today finds a different network tomorrow.
 
-The game-theoretic framework for MTD (Zhuang et al., 2012) models the interaction as a Stackelberg game: the defender moves first (rotates configurations), the attacker observes the outcome and acts. The defender's strategy is to maximize the expected cost of attack while minimizing disruption to legitimate users. Optimal rotation intervals can be derived analytically as a function of attacker reconnaissance time and scanning cost.
+A game-theoretic framework for MTD timing (Li & Zheng, 2019) models the interaction as a Stackelberg game: the defender moves first (rotates configurations), the attacker observes the outcome and acts. The defender's strategy is to maximize the expected cost of attack while minimizing disruption to legitimate users. Optimal rotation intervals can be derived analytically as a function of attacker reconnaissance time and scanning cost. (An earlier draft of this thesis attributed this framework to "Zhuang et al., 2012"; the Zhuang/DeLoach/Ou paper actually published in that period, "Towards a Theory of Moving Target Defense" (ACM MTD Workshop, 2014), addresses configuration-space entropy rather than a Stackelberg game, and the misattribution has been corrected here.)
 
 ### 2.3.2 MTD Taxonomy (Sengupta et al., 2020)
 
@@ -188,11 +188,11 @@ Example invariant in TLA+ syntax (directly from Authorization.tla in this thesis
 ```tla
 NoPrivilegeEscalation ==
   \A s \in SERVICES :
-    \A o \in ReachableFrom(s) :
+    \A o \in ReachableFromOriginal(s) :
       PERMISSION_LEVEL[s] >= PERMISSION_LEVEL[o]
 ```
 
-This invariant states: for all services `s`, for all objects `o` reachable from `s`, the permission level of `s` must be at least the permission level of `o`. TLC checks this invariant against every state reachable from `Init` via any sequence of `Next` actions.
+This invariant states: for all services `s`, for all objects `o` reachable from `s` under the frozen, as-deployed `INITIAL_TUPLES` policy (`ReachableFromOriginal`, a `RECURSIVE` transitive-closure operator — not the live, possibly attacker-modified `tuples` state), the permission level of `s` must be at least the permission level of `o`. Checking against the original policy rather than live state is deliberate: it is what lets the invariant catch an attacker who has already added tuples granting reach beyond what the original policy intended. TLC checks this invariant against every state reachable from `Init` via any sequence of `Next` actions.
 
 ### 2.4.3 Industrial Validation of TLA+
 
@@ -208,14 +208,14 @@ Newcombe et al. (2015) report that after using TLA+, engineers expressed concern
 
 ### 2.4.4 Related Formal Verification Work in Authorization
 
-Ryan & Smith (2023; DOI: https://doi.org/10.1145/3522582) survey formal methods applied to security. They note that while formal methods are well-established for cryptographic protocol verification (ProVerif, CryptoVerif, Tamarin), their application to authorization policy correctness is significantly less developed.
+Kulik et al. (2022; DOI: https://doi.org/10.1145/3522582) survey tool-supported formal methods for security, covering cryptographic protocol verification (ProVerif, CryptoVerif, Tamarin), access-control/authorization verification (Margrave, Alloy, Z3), and distributed-system invariant verification (TLA+, SPIN, NuSMV). This paper was previously misattributed in this thesis to "Ryan et al. (2023)" with a specific claimed quote about a Zanzibar/TLA+ gap; that quote could not be verified against the actual paper (see `01_paper_summaries/P15_Kulik_FormalMethods_Security.md`) and is not repeated here. What is instead asserted below (§2.7, Gap 3) is this thesis's own finding from its literature review: of the fifteen papers read for this thesis, none applies formal verification to Zanzibar-style authorization.
 
 The closest related work to FV-Zanzibar is:
 - **Margrave** (Fisler et al., 2005): a policy analysis tool for XACML policies. Limited to static policies; does not model dynamic tuple addition/removal.
 - **Alloy** (Jackson, 2012): relational modelling tool used to verify RBAC policies. Alloy's SAT-based analysis scales to small models but lacks TLA+'s native temporal operators for expressing ordering of policy operations.
 - **Z3-based policy analysis** (Jayaraman et al., 2011): SMT solver used for firewall rule analysis. Not applicable to graph-based authorization models.
 
-**None of the above works apply formal verification to Zanzibar-style tuple-based authorization.** FV-Zanzibar is the first such contribution.
+**None of the above works apply formal verification to Zanzibar-style tuple-based authorization.** Within the literature reviewed for this thesis, FV-Zanzibar is the first such contribution found; this is a claim about the scope of this review (15 papers, §2.7), not a verified claim about the entire published literature.
 
 ---
 
@@ -343,7 +343,7 @@ This section synthesizes the literature to identify the three specific gaps that
 
 **Evidence from the literature:**
 - Chandola et al. (2009): documents statistical anomaly detection methods; does not apply them to authorization request logs.
-- Existing work on authorization anomaly detection universally uses ML (LSTM, autoencoder, isolation forest). See: Mirsky et al. (2018), Wang et al. (2020), Ahmed et al. (2023).
+- Existing work on authorization anomaly detection universally uses ML (LSTM, autoencoder, isolation forest). See: Mirsky et al. (2018). (An earlier draft also cited "Wang et al. (2020)" and "Ahmed et al. (2023)" here; no paper matching this claimed topic and attribution could be verified, so both citations have been removed rather than left unsupported.)
 - ML approaches require training data that may not be available in new deployments; they produce opaque alerts; they are vulnerable to adversarial examples.
 
 **Gap:** A statistical (interpretable, training-free, adversarially-robust) anomaly detector specifically for authorization request logs.
@@ -354,7 +354,7 @@ This section synthesizes the literature to identify the three specific gaps that
 
 **Evidence from the literature:**
 - Pang et al. (2019): the Zanzibar paper contains no formal verification. Security properties are stated informally and validated by testing.
-- Ryan & Smith (2023): survey 50 papers on formal methods for security; none apply TLA+ or model checking to tuple-based ReBAC models.
+- Of the fifteen papers read for this thesis's literature review (`01_paper_summaries/`, §2.4.4), none applies TLA+ or model checking to tuple-based ReBAC models — including Kulik et al.'s (2022) general survey of formal security methods, which does not appear to cover Zanzibar/ReBAC specifically (see the correction note at `01_paper_summaries/P15_Kulik_FormalMethods_Security.md` — a specific quote once attributed to this paper claiming such a gap directly could not be verified and has been withdrawn).
 - Existing policy verification tools (Margrave, Alloy, Z3-based) do not model dynamic tuple addition/removal under adversarial conditions.
 
 **Gap:** Formal verification of the safety invariants of a Zanzibar-style authorization system under adversarial tuple operations.
@@ -377,16 +377,29 @@ This table demonstrates that no single prior work covers all three contributions
 ## References
 
 - Anderson, R. (2020). *Security Engineering.* 3rd ed. Wiley. Free PDF: https://www.cl.cam.ac.uk/~rja14/book.html
+- Bell, D.E. & LaPadula, L.J. (1973). *Secure Computer Systems: Mathematical Foundations.* MITRE Technical Report MTR-2547.
 - Blazek, R.B. et al. (2001). A novel approach to detection of DoS attacks. *IEEE IWIAS.* DOI: https://doi.org/10.1109/IWIAS.2001.935077
+- Brewer, E.A. (2000). Towards robust distributed systems. *PODC 2000 Keynote.*
 - Chandola, V., Banerjee, A., & Kumar, V. (2009). Anomaly detection: A survey. *ACM Computing Surveys, 41*(3). DOI: https://doi.org/10.1145/1541880.1541882
+- Fisler, K., Krishnamurthi, S., Meyerovich, L.A., & Tschantz, M.C. (2005). Verification and change-impact analysis of access-control policies. *ICSE 2005.* DOI: https://doi.org/10.1145/1062455.1062502
+- Fong, P.W.L. (2011). Relationship-based access control: Protection model and policy language. *CODASPY 2011.* DOI: https://doi.org/10.1145/1943513.1943539
+- Gilbert, S. & Lynch, N. (2002). Brewer's conjecture and the feasibility of consistent, available, partition-tolerant web services. *ACM SIGACT News, 33*(2). DOI: https://doi.org/10.1145/564585.564601
 - Hoque, N. et al. (2017). Network attacks: Taxonomy, tools and systems. *JNCA, 40,* 307-324. DOI: https://doi.org/10.1016/j.jnca.2013.08.001
+- Jackson, D. (2012). *Software Abstractions: Logic, Language, and Analysis.* Revised ed. MIT Press.
 - Jajodia, S. et al. (eds.) (2011). *Moving Target Defense.* Springer. DOI: https://doi.org/10.1007/978-1-4614-0977-9
+- Jayaraman, K., Ganesh, V., Tripunitara, M., Rinard, M., & Chapin, S. (2011). Automatic error finding in access-control policies. *CCS 2011.* DOI: https://doi.org/10.1145/2046707.2046742
+- Kulik, T., Dongol, B., Larsen, P.G., Macedo, H.D., Schneider, S., Tran-Jørgensen, P.W.V., & Woodcock, J. (2022). A survey of practical formal methods for security. *Formal Aspects of Computing*, 34(1), Article 5. DOI: https://doi.org/10.1145/3522582
 - Lamport, L. (2002). *Specifying Systems.* Addison-Wesley. Free: https://lamport.azurewebsites.net/tla/book.html
+- Li, H. & Zheng, Z. (2019). Optimal timing of moving target defense: A Stackelberg game model. *IEEE MILCOM 2019.* DOI: https://doi.org/10.1109/MILCOM47813.2019.9020760
+- Lorden, G. (1971). Procedures for reacting to a change in distribution. *Annals of Mathematical Statistics, 42*(6), 1897-1908. DOI: https://doi.org/10.1214/aoms/1177693055
+- Mirsky, Y., Doitshman, T., Elovici, Y., & Shabtai, A. (2018). Kitsune: An ensemble of autoencoders for online network intrusion detection. *NDSS 2018.* DOI: https://doi.org/10.14722/ndss.2018.23204
 - Newcombe, C. et al. (2015). How AWS uses formal methods. *CACM, 58*(4). DOI: https://doi.org/10.1145/2699417
+- Newman, S. (2021). *Building Microservices.* 2nd ed. O'Reilly.
 - Nychis, G. et al. (2008). An empirical evaluation of entropy-based traffic anomaly detection. *IMC 2008.* DOI: https://doi.org/10.1145/1452520.1452539 Free PDF: https://www.cs.cmu.edu/~gng/papers/nychis08entropies.pdf
+- Page, E.S. (1954). Continuous inspection schemes. *Biometrika, 41*(1/2), 100-115. DOI: https://doi.org/10.2307/2333009
 - Pang, R. et al. (2019). Zanzibar: Google's Consistent, Global Authorization System. *USENIX ATC.* https://www.usenix.org/conference/atc19/presentation/pang
 - Rose, S. et al. (2020). Zero Trust Architecture. *NIST SP 800-207.* https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf
-- Ryan, M.D. et al. (2023). A survey of practical formal methods for security. *Formal Aspects of Computing.* DOI: https://doi.org/10.1145/3522582
 - Sandhu, R. & Samarati, P. (1994). Access control: Principles and practice. *IEEE Communications Magazine.* DOI: https://doi.org/10.1109/35.312842
 - Sengupta, S. et al. (2020). A survey of Moving Target Defenses for network security. *IEEE Communications Surveys & Tutorials, 22*(3). DOI: https://doi.org/10.1109/COMST.2020.2982955
 - Tanenbaum, A.S. & Van Steen, M. (2023). *Distributed Systems.* 4th ed. Free: https://www.distributed-systems.net/
+- Zhou, Y., Cheng, G., & Du, K. (2025). Enhancing Microservice Security Through Adaptive Moving Target Defense Policies to Mitigate DDoS Attacks in Cloud-Native Environments. *Future Internet, 17*(12), 580. DOI: https://doi.org/10.3390/fi17120580
