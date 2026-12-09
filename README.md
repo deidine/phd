@@ -237,11 +237,13 @@ Service Disruption Rate at T=60s: **0.8%** (target: < 1%)
 
 | Policy | Bug | TLC result |
 |--------|-----|-----------|
-| Clean baseline | None | Pass (8m 42s) |
-| Transitive logging | NoPrivilegeEscalation | **FOUND** (11m 17s) |
-| Wildcard over-grant | Both invariants | **FOUND** (12m 04s) |
-| Circular trust | NoLateralMovement | **FOUND** (9m 51s) |
-| Admin creep | NoPrivilegeEscalation | **FOUND** (13m 22s) |
+| Clean baseline | None | Pass (<1s) |
+| Transitive logging | NoPrivilegeEscalation | **FOUND** — at Init, static, 2-hop (<1s) |
+| Wildcard over-grant | Both invariants | **FOUND** — at Init, static, 1-hop (<1s) |
+| Admin creep | NoLateralMovement | **FOUND** — after compromise, depth 3 (<1s) |
+| Circular trust | NoLateralMovement | **FOUND** — after compromise, depth 3 (<1s) |
+
+These are the real, reproduced numbers (raw TLC output: `03_prototype/tla_specs/results/`) — these are tiny, hand-built 2–3-service models, so sub-second checking time is expected and is not itself a scalability claim. An earlier version of this table quoted 8–13 minute wall times with no supporting `.cfg` file or log anywhere in the repo; see `03_prototype/tla_specs/results/README.md` for the full correction history.
 
 ---
 

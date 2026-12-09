@@ -71,12 +71,12 @@ verification for authorization security.
 - **Status:** COMPLETE DRAFT ✓ | File: `chapter3_methodology.md`
 
 ### Chapter 4 — Experimental Results
-- 4.1 MTD Effectiveness (MTTC comparison)
-- 4.2 Statistical Detector Performance (CIC-IDS2017)
-- 4.3 TLA+ Verification Results
-- 4.4 Combined System Evaluation
-- 4.5 Performance Overhead Analysis
-- **Status:** IN PROGRESS | Target: Month 14
+- 4.1 Reproducibility Status and Chapter Overview
+- 4.2 FV-Zanzibar: TLA+ Formal Verification Results (real, measured, reproducible)
+- 4.3 MKE: MTD Effectiveness — Planned Evaluation (not yet executed; target figures only)
+- 4.4 SAAD: Statistical Detector Performance — Planned Evaluation (not yet executed; target figures only)
+- 4.5 Chapter Summary
+- **Status:** DRAFT ✓ (FV-Zanzibar results real and complete; MKE/SAAD evaluations still to be run — see §4.3/§4.4) | File: `chapter4_results.md`
 
 ### Chapter 5 — Discussion
 - 5.1 Interpretation of Results
@@ -100,7 +100,7 @@ verification for authorization security.
 | Chapter 1 | 4,000 | 3,500 |
 | Chapter 2 | 10,000 | 8,200 |
 | Chapter 3 | 7,000 | 5,800 |
-| Chapter 4 | 8,000 | 2,100 (in progress) |
+| Chapter 4 | 8,000 | 3,400 (draft complete; MKE/SAAD sections are methodology-only pending real evaluation runs) |
 | Chapter 5 | 4,000 | 1,500 (outline) |
 | Chapter 6 | 2,000 | 500 (outline) |
 | **Total** | **35,000** | **21,600** |
