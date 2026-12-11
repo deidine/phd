@@ -1,0 +1,29 @@
+# Helm values for the official Ory Keto chart (https://k8s.ory.sh/helm/charts),
+# matching chapter3_methodology.md §3.6.1 ("Keto version v0.11.1 ... In-memory
+# for development"). Install with:
+#
+#   helm repo add ory https://k8s.ory.sh/helm/charts
+#   helm repo update
+#   helm install keto ory/keto -f 03-keto-values.yaml --set fullnameOverride=keto
+#
+# --set fullnameOverride=keto makes the chart's generated Services resolve
+# under the "keto" name mtd_controller.py hardcodes (KETO_WRITE_URL/
+# KETO_READ_URL use "http://keto:4467"/"http://keto:4466"). After installing,
+# run `kubectl get svc` and confirm two ports (4466 read, 4467 write) exist
+# on a service named "keto" (or "keto-admin"/"keto-public" — some chart
+# versions split read/write into separate Services rather than one with two
+# ports; if so, add 04-keto-alias-svc.yaml's template, filled in with
+# whatever selector labels `kubectl get pods -l app.kubernetes.io/name=keto
+# --show-labels` reports, so a single "keto" Service exposes both ports).
+
+image:
+  tag: v0.11.1
+
+keto:
+  config:
+    # Flat relation tuples only (service -> exposes_port -> port) — no
+    # permission-check rewrite rules needed, so one namespace is enough.
+    namespaces:
+      - id: 0
+        name: services
+    dsn: memory

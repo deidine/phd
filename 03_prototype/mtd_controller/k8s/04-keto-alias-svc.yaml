@@ -1,0 +1,21 @@
+# Fallback only — needed if `helm install ... --set fullnameOverride=keto`
+# still produces split read/write Services instead of one "keto" Service
+# with both ports (check `kubectl get svc` first; delete this file if not
+# needed). Fill in `selector` with whatever `kubectl get pods
+# -l app.kubernetes.io/name=keto --show-labels` actually reports — left
+# blank here since it depends on the installed chart version.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: keto
+spec:
+  selector:
+    app.kubernetes.io/name: keto # verify/replace against the real pod labels
+  ports:
+    - name: read
+      port: 4466
+      targetPort: 4466
+    - name: write
+      port: 4467
+      targetPort: 4467

@@ -1,0 +1,162 @@
+# Service topology from chapter3_methodology.md §3.6.1:
+#
+#   svc_frontend (NodePort:30080) → svc_api (NodePort:30090) → svc_db (ClusterIP)
+#                                        ↕
+#                                svc_cache (ClusterIP)
+#
+# Only the two NodePort edge services are MTD-managed (mtd-managed=true) —
+# they're the externally reachable attack surface MKE rotates. svc_db and
+# svc_cache are ClusterIP-only and never attacker-reachable from outside the
+# cluster, so they're out of scope for port rotation.
+#
+# Pods use hashicorp/http-echo (a few MB, no dependencies) so the topology
+# is just enough of a real target for nmap/HTTP probes — the experiments
+# test MTD's effect on discoverability, not any application logic.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: svc-frontend
+  labels:
+    app: svc-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: svc-frontend
+  template:
+    metadata:
+      labels:
+        app: svc-frontend
+    spec:
+      containers:
+        - name: http-echo
+          image: hashicorp/http-echo:1.0
+          args: ["-text=svc_frontend", "-listen=:5678"]
+          ports:
+            - containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-frontend
+  labels:
+    mtd-managed: "true"
+spec:
+  type: NodePort
+  selector:
+    app: svc-frontend
+  ports:
+    - port: 80
+      targetPort: 5678
+      nodePort: 30080
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: svc-api
+  labels:
+    app: svc-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: svc-api
+  template:
+    metadata:
+      labels:
+        app: svc-api
+    spec:
+      containers:
+        - name: http-echo
+          image: hashicorp/http-echo:1.0
+          args: ["-text=svc_api", "-listen=:5678"]
+          ports:
+            - containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-api
+  labels:
+    mtd-managed: "true"
+spec:
+  type: NodePort
+  selector:
+    app: svc-api
+  ports:
+    - port: 80
+      targetPort: 5678
+      nodePort: 30090
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: svc-db
+  labels:
+    app: svc-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: svc-db
+  template:
+    metadata:
+      labels:
+        app: svc-db
+    spec:
+      containers:
+        - name: http-echo
+          image: hashicorp/http-echo:1.0
+          args: ["-text=svc_db", "-listen=:5678"]
+          ports:
+            - containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-db
+spec:
+  type: ClusterIP
+  selector:
+    app: svc-db
+  ports:
+    - port: 80
+      targetPort: 5678
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: svc-cache
+  labels:
+    app: svc-cache
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: svc-cache
+  template:
+    metadata:
+      labels:
+        app: svc-cache
+    spec:
+      containers:
+        - name: http-echo
+          image: hashicorp/http-echo:1.0
+          args: ["-text=svc_cache", "-listen=:5678"]
+          ports:
+            - containerPort: 5678
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-cache
+spec:
+  type: ClusterIP
+  selector:
+    app: svc-cache
+  ports:
+    - port: 80
+      targetPort: 5678

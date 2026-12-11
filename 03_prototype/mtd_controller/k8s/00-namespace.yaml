@@ -1,0 +1,2 @@
+# Testbed runs in "default" to match mtd_controller.py's NAMESPACE constant
+# and chapter3_methodology.md §3.6.1 — no dedicated namespace needed.

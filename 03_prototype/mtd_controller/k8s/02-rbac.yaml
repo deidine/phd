@@ -1,0 +1,34 @@
+# mtd_controller.py calls config.load_incluster_config(), so it must run as a
+# pod with its own ServiceAccount — this grants exactly what
+# get_services()/rotate_service_port() need: list/get/patch on Services in
+# "default". No other verbs or resources.
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: mtd-controller
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: mtd-controller
+  namespace: default
+rules:
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "list", "watch", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mtd-controller
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: mtd-controller
+    namespace: default
+roleRef:
+  kind: Role
+  name: mtd-controller
+  apiGroup: rbac.authorization.k8s.io

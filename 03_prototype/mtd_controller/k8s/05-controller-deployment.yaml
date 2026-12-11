@@ -1,0 +1,35 @@
+# Image build + load into minikube's runtime before applying this:
+#   eval $(minikube docker-env)   # or: minikube image build/load
+#   docker build -t mtd-controller:local ../mtd_controller
+#   minikube image load mtd-controller:local
+#
+# rotation.log lands in an emptyDir, not hostPath — pull it with
+# `kubectl cp` after a run for MTTC/SDR analysis (see
+# ../../experiments/mke/README.md), since emptyDir is gone once the pod is.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mtd-controller
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mtd-controller
+  template:
+    metadata:
+      labels:
+        app: mtd-controller
+    spec:
+      serviceAccountName: mtd-controller
+      containers:
+        - name: mtd-controller
+          image: mtd-controller:local
+          imagePullPolicy: Never
+          volumeMounts:
+            - name: mtd-log
+              mountPath: /var/log/mtd
+      volumes:
+        - name: mtd-log
+          emptyDir: {}
